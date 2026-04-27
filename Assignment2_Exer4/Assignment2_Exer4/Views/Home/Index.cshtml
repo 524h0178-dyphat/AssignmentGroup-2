@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Trang Chủ";
+}
+
+<div class="page-header mt-4">
+    <div>
+        <h2 class="fw-bold">Tổng Quan Hệ Thống</h2>
+        <p class="text-muted mb-0">Chào mừng bạn quay trở lại. Đây là thông tin tổng quan của ngày hôm nay.</p>
+    </div>
+    <div>
+        <a asp-controller="Orders" asp-action="Create" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Tạo Đơn Mới
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Thẻ 1 -->
+    <div class="col-12 col-md-4">
+        <div class="modern-card text-center h-100 d-flex flex-column justify-content-center">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3 mx-auto" style="width: 64px; height: 64px;">
+                <i class="bi bi-box-seam fs-1"></i>
+            </div>
+            <h5 class="fw-bold">Quản Lý Sản Phẩm</h5>
+            <p class="text-muted mb-3">Xem, thêm, sửa, xóa thông tin về các mặt hàng.</p>
+            <a asp-controller="Items" asp-action="Index" class="btn btn-outline-primary mt-auto mx-4">Truy Cập</a>
+        </div>
+    </div>
+    <!-- Thẻ 2 -->
+    <div class="col-12 col-md-4">
+        <div class="modern-card text-center h-100 d-flex flex-column justify-content-center">
+            <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3 mx-auto" style="width: 64px; height: 64px;">
+                <i class="bi bi-people fs-1"></i>
+            </div>
+            <h5 class="fw-bold">Quản Lý Đại Lý</h5>
+            <p class="text-muted mb-3">Thông tin chi tiết về các đại lý phân phối.</p>
+            <a asp-controller="Agents" asp-action="Index" class="btn btn-outline-success mt-auto mx-4">Truy Cập</a>
+        </div>
+    </div>
+    <!-- Thẻ 3 -->
+    <div class="col-12 col-md-4">
+        <div class="modern-card text-center h-100 d-flex flex-column justify-content-center">
+            <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mb-3 mx-auto" style="width: 64px; height: 64px;">
+                <i class="bi bi-bar-chart-line fs-1"></i>
+            </div>
+            <h5 class="fw-bold">Báo Cáo Thống Kê</h5>
+            <p class="text-muted mb-3">Xem danh sách mặt hàng bán chạy và lịch sử mua hàng.</p>
+            <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-info mt-auto mx-4">Truy Cập</a>
+        </div>
+    </div>
+</div>

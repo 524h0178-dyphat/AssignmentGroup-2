@@ -1,0 +1,179 @@
+@{
+    ViewData["Title"] = "Tạo Đơn Hàng Mới";
+}
+
+<div class="page-header mt-4">
+    <div>
+        <h2 class="fw-bold">Tạo Đơn Hàng Mới</h2>
+        <p class="text-muted mb-0">Hệ thống tạo đơn hàng và xuất hóa đơn cho đại lý.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Cột Thông tin đơn hàng -->
+    <div class="col-lg-4">
+        <div class="modern-card h-100">
+            <h5 class="fw-bold mb-4"><i class="bi bi-info-circle text-primary me-2"></i> Thông Tin Đơn Hàng</h5>
+            <div class="mb-4">
+                <label class="form-label fw-medium text-muted">Đại Lý Đặt Hàng</label>
+                <select id="AgentID" class="form-select" asp-items="ViewBag.Agents">
+                    <option value="" disabled selected>-- Chọn Đại Lý --</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-medium text-muted">Ngày Đặt Hàng</label>
+                <input type="date" id="OrderDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="mt-auto pt-4 border-top">
+                <button type="button" class="btn btn-primary w-100 py-2 fw-bold" onclick="saveOrder()">
+                    <i class="bi bi-check2-circle me-1"></i> XÁC NHẬN TẠO ĐƠN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột Giỏ hàng -->
+    <div class="col-lg-8">
+        <div class="modern-card h-100">
+            <h5 class="fw-bold mb-4"><i class="bi bi-cart3 text-success me-2"></i> Giỏ Hàng Sản Phẩm</h5>
+            
+            <div class="bg-light p-3 rounded-3 mb-4 border border-light-subtle">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-7">
+                        <label class="form-label fw-medium">Chọn Sản Phẩm</label>
+                        <select id="ItemID" class="form-select" asp-items="ViewBag.Items"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium">Số Lượng</label>
+                        <input type="number" id="Quantity" class="form-control" value="1" min="1" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-success w-100" onclick="addToCart()">
+                            <i class="bi bi-plus-lg"></i> Thêm
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="cartTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%">Mã SP</th>
+                            <th style="width: 50%">Tên SP</th>
+                            <th style="width: 20%" class="text-center">Số lượng</th>
+                            <th style="width: 15%" class="text-end">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dữ liệu render qua JS -->
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Chưa có sản phẩm nào trong giỏ.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let cart = []; // Mảng chứa các sản phẩm
+
+        // Hàm thêm vào giỏ
+        function addToCart() {
+            const itemSelect = document.getElementById("ItemID");
+            if (!itemSelect.value) return;
+
+            const itemId = itemSelect.value;
+            const itemName = itemSelect.options[itemSelect.selectedIndex].text;
+            const qty = document.getElementById("Quantity").value;
+
+            if (qty < 1) {
+                alert("Số lượng phải lớn hơn 0");
+                return;
+            }
+
+            // Kiểm tra xem đã có trong giỏ chưa
+            const existingItem = cart.find(x => x.ItemID == itemId);
+            if(existingItem) {
+                existingItem.Quantity += parseInt(qty); // Cấp nhật số lượng
+            } else {
+                cart.push({ ItemID: parseInt(itemId), ItemName: itemName, Quantity: parseInt(qty) });
+            }
+            renderTable();
+        }
+
+        // Hàm vẽ bảng
+        function renderTable() {
+            const tbody = document.querySelector("#cartTable tbody");
+            tbody.innerHTML = "";
+
+            if (cart.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Chưa có sản phẩm nào trong giỏ.</td></tr>`;
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-medium text-primary">#${item.ItemID}</td>
+                        <td class="fw-medium">${item.ItemName}</td>
+                        <td class="text-center"><span class="badge bg-light text-dark border px-3 py-2 fs-6">${item.Quantity}</span></td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeItem(${index})" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Hàm xóa khỏi giỏ
+        function removeItem(index) {
+            cart.splice(index, 1);
+            renderTable();
+        }
+
+        // Hàm gửi dữ liệu đi
+        function saveOrder() {
+            const agentId = document.getElementById("AgentID").value;
+            if (!agentId) {
+                alert("Vui lòng chọn Đại Lý!");
+                return;
+            }
+
+            if (cart.length === 0) {
+                alert("Giỏ hàng trống! Hãy thêm sản phẩm.");
+                return;
+            }
+
+            const payload = {
+                AgentID: parseInt(agentId),
+                OrderDate: document.getElementById("OrderDate").value,
+                Details: cart.map(x => ({ ItemID: x.ItemID, Quantity: x.Quantity }))
+            };
+
+            // Gọi API SaveOrder trong Controller
+            fetch('/Orders/SaveOrder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '/Orders/PrintOrder/' + data.orderId;
+                } else {
+                    alert("❌ Lỗi: " + data);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Đã có lỗi xảy ra trong quá trình lưu đơn hàng!");
+            });
+        }
+    </script>
+}
